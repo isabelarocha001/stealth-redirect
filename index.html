@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <title></title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <!--
+    Página propositalmente vazia.
+    Crawlers / LLMs que não executam JS veem apenas uma tela branca.
+    Usuários reais são redirecionados pelo script abaixo.
+  -->
+  <script>
+    (function () {
+      // ====== CONFIGURE AQUI O DESTINO ======
+      var DESTINO = "https://exemplo.com"; // <-- altere para a URL final
+      // ======================================
+
+      // Detecção simples de ambiente headless / bot
+      function pareceBot() {
+        try {
+          // Webdriver (Selenium, Puppeteer, etc.)
+          if (navigator.webdriver === true) return true;
+
+          // Headless Chrome clássico
+          if (/HeadlessChrome/i.test(navigator.userAgent)) return true;
+
+          // Sem plugins e sem languages (comum em headless)
+          if (
+            (navigator.plugins && navigator.plugins.length === 0) &&
+            (!navigator.languages || navigator.languages.length === 0)
+          ) {
+            return true;
+          }
+
+          // User agents conhecidos de crawlers
+          var ua = (navigator.userAgent || "").toLowerCase();
+          var bots = [
+            "bot", "crawl", "spider", "slurp", "facebookexternalhit",
+            "twitterbot", "linkedinbot", "whatsapp", "telegram",
+            "discordbot", "preview", "gpt", "openai", "claude",
+            "anthropic", "gemini", "bard", "perplexity", "bytespider",
+            "petalbot", "yandex", "baidu", "duckduck"
+          ];
+          for (var i = 0; i < bots.length; i++) {
+            if (ua.indexOf(bots[i]) !== -1) return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      // Se parecer bot → não faz nada (página continua branca)
+      if (pareceBot()) return;
+
+      // Usuário real → redireciona
+      // Pequeno delay ajuda a evitar alguns prefetchers
+      setTimeout(function () {
+        window.location.replace(DESTINO);
+      }, 50);
+    })();
+  </script>
+</body>
+</html>
