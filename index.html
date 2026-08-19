@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
-  <meta name="googlebot" content="noindex, nofollow" />
+  <!-- Bloqueia indexação e preview -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="bingbot" content="noindex, nofollow" />
+  <!-- Sem Open Graph / Twitter Card de propósito (evita preview no Instagram) -->
   <title></title>
   <style>
     html, body {
@@ -19,57 +22,75 @@
 </head>
 <body>
   <!--
-    Página propositalmente vazia.
-    Crawlers / LLMs que não executam JS veem apenas uma tela branca.
-    Usuários reais são redirecionados pelo script abaixo.
+    Página propositalmente VAZIA.
+    Crawlers (Instagram, Facebook, LLMs, etc.) que não executam JS
+    veem apenas uma tela branca sem conteúdo.
   -->
   <script>
     (function () {
-      // ====== CONFIGURE AQUI O DESTINO ======
-      var DESTINO = "https://exemplo.com"; // <-- altere para a URL final
-      // ======================================
+      // ====== COLOQUE A URL DE DESTINO AQUI ======
+      var DESTINO = "https://exemplo.com";
+      // ===========================================
 
-      // Detecção simples de ambiente headless / bot
-      function pareceBot() {
+      function isBot() {
         try {
-          // Webdriver (Selenium, Puppeteer, etc.)
+          var ua = (navigator.userAgent || "").toLowerCase();
+
+          // Lista forte de bots / crawlers de redes sociais e LLMs
+          var botKeywords = [
+            "bot", "crawl", "spider", "slurp", "scraper",
+            "facebookexternalhit", "facebot", "facebookcatalog",
+            "instagram", "twitterbot", "linkedinbot",
+            "whatsapp", "telegram", "discordbot",
+            "pinterest", "slackbot", "vkshare",
+            "preview", "embedly", "quora link preview",
+            "gpt", "openai", "claude", "anthropic",
+            "gemini", "bard", "perplexity", "bytespider",
+            "petalbot", "yandex", "baidu", "duckduck",
+            "applebot", "semrush", "ahrefs", "mj12bot",
+            "dotbot", "rogerbot", "screaming frog"
+          ];
+
+          for (var i = 0; i < botKeywords.length; i++) {
+            if (ua.indexOf(botKeywords[i]) !== -1) return true;
+          }
+
+          // Chrome headless / Selenium / Playwright
           if (navigator.webdriver === true) return true;
+          if (/headlesschrome/i.test(ua)) return true;
 
-          // Headless Chrome clássico
-          if (/HeadlessChrome/i.test(navigator.userAgent)) return true;
+          // Ambientes sem características de browser real
+          if (!window.chrome && /chrome/i.test(ua) && !/edge|edg|opr|opera/i.test(ua)) {
+            // pode ser headless, mas não bloqueia só por isso
+          }
 
-          // Sem plugins e sem languages (comum em headless)
+          // Sem idiomas e sem plugins (comum em bots)
           if (
-            (navigator.plugins && navigator.plugins.length === 0) &&
-            (!navigator.languages || navigator.languages.length === 0)
+            (!navigator.languages || navigator.languages.length === 0) &&
+            (!navigator.plugins || navigator.plugins.length === 0)
           ) {
             return true;
           }
 
-          // User agents conhecidos de crawlers
-          var ua = (navigator.userAgent || "").toLowerCase();
-          var bots = [
-            "bot", "crawl", "spider", "slurp", "facebookexternalhit",
-            "twitterbot", "linkedinbot", "whatsapp", "telegram",
-            "discordbot", "preview", "gpt", "openai", "claude",
-            "anthropic", "gemini", "bard", "perplexity", "bytespider",
-            "petalbot", "yandex", "baidu", "duckduck"
-          ];
-          for (var i = 0; i < bots.length; i++) {
-            if (ua.indexOf(bots[i]) !== -1) return true;
-          }
-        } catch (e) {}
+        } catch (e) {
+          // em caso de erro, assume bot (mais seguro)
+          return true;
+        }
         return false;
       }
 
-      // Se parecer bot → não faz nada (página continua branca)
-      if (pareceBot()) return;
+      // Se for bot → não faz NADA (página continua branca)
+      if (isBot()) return;
 
       // Usuário real → redireciona
-      // Pequeno delay ajuda a evitar alguns prefetchers
+      // delay curto evita alguns prefetchers
       setTimeout(function () {
-        window.location.replace(DESTINO);
-      }, 50);
+        try {
+          window.location.replace(DESTINO);
+        } catch (e) {
+          window.location.href = DESTINO;
+        }
+      }, 80);
     })();
   </script>
 </body>
